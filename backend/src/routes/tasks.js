@@ -99,6 +99,17 @@ router.post('/', async (req, res, next) => {
 
 
 
+//Get The Task
+router.get('/:id', async (req, res, next) => {
+  try {
+    const task = await tasks().findOneBy({ id: +req.params.id, userId: req.userId });
+    if (!task) return res.status(404).json({ message: 'Task not found' });
+    res.json({ task: toDto(task) });
+  } catch (e) { next(e); }
+});
+
+
+
 
 
 
