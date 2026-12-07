@@ -3,5 +3,105 @@ const ds = require('../data-source');
 const { requireAuth } = require('../auth');
 router.use(requireAuth);
 
+const tasks = () => ds.getRepository('Task');
+
+const PRIORITY =[
+  'low', 
+  'medium', 
+  'high'
+  ], 
+
+  STATUS = [
+    'pending', 
+    'in_progress', 
+    'completed'
+  ];
+
+const SORTS = {
+  newest: [['t.createdAt', 'DESC']],
+
+  oldest: [['t.createdAt', 'ASC']],
+
+  due: [['t.dueDate', 'ASC', 'NULLS LAST'], ['t.createdAt', 'DESC']],
+
+  priority: [['priority_rank', 'ASC'], ['t.createdAt', 'DESC']],
+
+};
+const PRIORITY_RANK = "CASE t.priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END";
+
+const toDto = (t) => ({
+
+  id: t.id,
+  title: t.title,
+  description: t.description,
+
+  priority: t.priority,
+  status: t.status,
+  dueDate: t.dueDate,
+  createdAt: t.createdAt,
+  updatedAt: t.updatedAt
+
+
+
+});
+
+
+
+
+
+function validate(b) {
+  const e = {}, t = b.title?.trim();
+
+  if (!t)
+    e.title = 'Title is required';
+  else if (t.length > 150)
+    e.title = 'Keep the title under 150 characters';
+
+  if (!PRIORITY.includes(b.priority))
+    e.priority = 'Choose a priority';
+
+  if (!STATUS.includes(b.status))
+    e.status = 'Choose a status';
+
+  if (b.dueDate && isNaN(Date.parse(b.dueDate)))
+    e.dueDate = 'Enter a valid date';
+
+  return e;
+}
+
+
+
+
+const fail = (res, errors) => res.status(400).json({ message: 'Fix the highlighted fields', errors });
+const fields = (b) => ({ title: b.title.trim(), description: b.description?.trim() || '',
+  priority: b.priority, status: b.status, dueDate: b.dueDate || null });
+
+
+
+router.param('id', (req, res, next, id) =>
+  Number.isInteger(+id) ? next() : res.status(400).json({ message: 'Invalid task id' }));
+
+
+
+
+//Create the Task
+router.post('/', async (req, res, next) => {
+  try {
+    const errors = validate(req.body);
+
+    if (Object.keys(errors).length) return fail(res, errors);
+
+
+    const task = await tasks().save(tasks().create({ userId: req.userId, ...fields(req.body) }));
+    res.status(201).json({ task: toDto(task) });
+  } catch (e) { next(e); }
+});
+
+
+
+
+
+
+
 
 module.exports = router;
