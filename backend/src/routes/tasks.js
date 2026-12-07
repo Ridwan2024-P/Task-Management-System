@@ -109,6 +109,16 @@ router.get('/:id', async (req, res, next) => {
 });
 
 
+//Delete The Task
+router.delete('/:id', async (req, res, next) => {
+  try {
+    const { affected } = await tasks().delete({ id: +req.params.id, userId: req.userId });
+    if (!affected) return res.status(404).json({ message: 'Task not found' });
+    res.json({ message: 'Task deleted' });
+  } catch (e) { next(e); }
+});
+
+
 
 
 
