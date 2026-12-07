@@ -159,4 +159,23 @@ router.get('/', async (req, res, next) => {
 
 
 
+
+//stats
+router.get('/stats', async (req, res, next) => {
+  try {
+    const r = await tasks().createQueryBuilder('t')
+      .select('count(*)::int', 'total')
+      .addSelect(`count(*) FILTER (WHERE t.status = 'pending')::int`, 'pending')
+      .addSelect(`count(*) FILTER (WHERE t.status = 'in_progress')::int`, 'inProgress')
+      .addSelect(`count(*) FILTER (WHERE t.status = 'completed')::int`, 'completed')
+      .addSelect(`count(*) FILTER (WHERE t.dueDate < CURRENT_DATE AND t.status <> 'completed')::int`, 'overdue')
+      .where('t.userId = :uid', { uid: req.userId })
+      .getRawOne();
+    res.json(r);
+  } catch (e) { next(e); }
+});
+
+
+
+
 module.exports = router;
