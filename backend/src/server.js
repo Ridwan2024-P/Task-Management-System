@@ -12,6 +12,7 @@ app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json());
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/tasks', require('./routes/tasks'));
 app.use('/api', (req, res) => res.status(404).json({ message: 'Endpoint not found' }));
 app.use((err, req, res, next) => {
   console.error('Request failed:', err.message);
