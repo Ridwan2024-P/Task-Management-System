@@ -136,5 +136,27 @@ router.put('/:id', async (req, res, next) => {
 
 
 
+//Search Task
+router.get('/', async (req, res, next) => {
+  try {
+    const { q, status, priority, due, sort } = req.query;
+    const qb = tasks().createQueryBuilder('t').where('t.userId = :uid', { uid: req.userId });
+    if (q?.trim()) qb.andWhere('t.title ILIKE :q', { q: `%${q.trim()}%` });
+
+    if (STATUS.includes(status)) qb.andWhere('t.status = :status', { status });
+    if (PRIORITY.includes(priority)) qb.andWhere('t.priority = :priority', { priority });
+    if (due === 'overdue') qb.andWhere(`t.dueDate < CURRENT_DATE AND t.status <> 'completed'`);
+    if (due === 'today') qb.andWhere('t.dueDate = CURRENT_DATE');
+    if (due === 'week') qb.andWhere('t.dueDate BETWEEN CURRENT_DATE AND CURRENT_DATE + 7');
+    
+    const order = SORTS[sort] || SORTS.newest;
+    if (order === SORTS.priority) qb.addSelect(PRIORITY_RANK, 'priority_rank');
+    order.forEach(([col, dir, nulls], i) => qb[i ? 'addOrderBy' : 'orderBy'](col, dir, nulls));
+    res.json({ tasks: (await qb.getMany()).map(toDto) });
+  } catch (e) { next(e); }
+});
+
+
+
 
 module.exports = router;
