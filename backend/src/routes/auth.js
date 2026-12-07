@@ -58,6 +58,8 @@ router.post('/login', async (req, res, next) => {
       return res.status(401).json({ message: '  Email or password is incorrect' });
     res.json({ token: sign(u.id), user: publicUser(u) });
   } 
+
+  
   catch (e)
    { 
     next(e);

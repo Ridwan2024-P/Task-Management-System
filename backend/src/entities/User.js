@@ -12,6 +12,10 @@ module.exports = new EntitySchema({
     createdAt: { name: 'created_at', type: 'timestamptz', createDate: true },
   },
 
+   relations: 
+   {
+    tasks: { type: 'one-to-many', target: 'Task', inverseSide: 'user' },
+  },
 
 
 });
