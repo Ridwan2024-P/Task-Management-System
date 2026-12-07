@@ -109,6 +109,7 @@ router.get('/:id', async (req, res, next) => {
 });
 
 
+
 //Delete The Task
 router.delete('/:id', async (req, res, next) => {
   try {
@@ -119,6 +120,17 @@ router.delete('/:id', async (req, res, next) => {
 });
 
 
+
+//update task 
+router.put('/:id', async (req, res, next) => {
+  try {
+    const errors = validate(req.body);
+    if (Object.keys(errors).length) return fail(res, errors);
+    const task = await tasks().findOneBy({ id: +req.params.id, userId: req.userId });
+    if (!task) return res.status(404).json({ message: 'Task not found' });
+    res.json({ task: toDto(await tasks().save(Object.assign(task, fields(req.body)))) });
+  } catch (e) { next(e); }
+});
 
 
 
