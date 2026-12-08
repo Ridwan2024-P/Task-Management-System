@@ -1,0 +1,277 @@
+:root {
+  --ink: #0f2a2e;
+  --ink2: #17393e;
+  --paper: #f2f5f6;
+  --card: #fff;
+  --line: #e1e7e9;
+  --text: #14262a;
+  --muted: #6b7c80;
+  --jade: #1e9e75;
+  --jade-d: #157a5b;
+  --amber: #de9a1f;
+  --blue: #3a78d8;
+  --red: #d4493f;
+  --r: 14px;
+  --h: "Bricolage Grotesque", system-ui, sans-serif;
+  --b: "Instrument Sans", system-ui, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+
+
+body {
+  margin: 0;
+  font: 15px/1.5 var(--b);
+  color: var(--text);
+
+  background: var(--paper);
+}
+
+
+h1,h2,
+h3 {
+  font-family: var(--h);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+
+
+h1 {
+  font-size: 28px;
+}
+h2 {
+  font-size: 20px;
+}
+
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--jade);
+  outline-offset: 2px;
+}
+
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 21px var(--h);
+}
+.mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: conic-gradient(from 200deg, var(--jade), #7be0b8, var(--jade));
+  display: inline-block;
+  position: relative;
+}
+
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 3px;
+  background: var(--ink);
+}
+
+.btn {
+  background: var(--jade);
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: background 0.15s;
+}
+.btn:hover {
+  background: var(--jade-d);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+
+
+
+.btn.wide {
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+}
+.field {
+  display: block;
+  margin-bottom: 16px;
+}
+.field span {
+  display: block;
+  font-weight: 600;
+  font-size: 13.5px;
+  margin-bottom: 6px;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid color-mix(in srgb, var(--jade) 35%, transparent);
+  border-color: var(--jade);
+}
+.err {
+  display: block;
+  color: var(--red);
+  font-size: 13px;
+  font-style: normal;
+  margin-top: 5px;
+}
+
+.auth {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  min-height: 100vh;
+}
+.auth-art {
+  background: var(--ink);
+  color: #fff;
+  padding: 48px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.auth-art .brand {
+  position: absolute;
+  top: 44px;
+  left: 56px;
+}
+.auth-art h1 {
+  font-size: clamp(36px, 4.4vw, 56px);
+  line-height: 1.04;
+}
+.auth-art p {
+  color: #a8c2c4;
+  font-size: 17px;
+  margin: 0;
+  max-width: 34ch;
+}
+.sheet {
+  margin-top: 20px;
+  background: var(--ink2);
+  border: 1px solid #2a4b50;
+  border-radius: var(--r);
+  max-width: 400px;
+}
+.sheet div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #2a4b50;
+}
+.sheet div:last-child {
+  border: 0;
+}
+.sheet b {
+  font-weight: 500;
+  flex: 1;
+}
+.sheet span {
+  font-size: 12.5px;
+  color: #8fb0b3;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--amber);
+  display: inline-block;
+  flex: none;
+}
+.dot.prog {
+  background: var(--blue);
+}
+.dot.done {
+  background: var(--jade);
+}
+.auth-form {
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  background: var(--card);
+}
+.auth-form form {
+  width: 100%;
+  max-width: 380px;
+}
+.auth-form h2 {
+  font-size: 28px;
+  margin-bottom: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+
+
+
+
+
+@media (max-width: 760px) 
+{
+  .auth {
+grid-template-columns: 1fr;
+  }
+
+
+  .auth-art {
+    padding: 90px 28px 36px;
+  }
+
+  .auth-art .brand {
+    left: 28px;
+    top: 28px;
+  }
+
+
+  .sheet {
+    display: none;
+  }
+}
+
+
+
+
+@media (max-width: 320px) {
+  .auth-art {
+    display: none;
+  }
+}
