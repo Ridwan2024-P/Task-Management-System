@@ -736,3 +736,12 @@ textarea:focus {
     padding-top: 24px;
   }
 }
+
+
+ /* active nav bar*/
+.side nav a.on,
+.drawer-links a.on{
+  background:var(--jade)!important;
+  color:#fff!important
+
+}

@@ -1,4 +1,4 @@
-import { NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './context.jsx';
 import Auth from './pages/Auth.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -17,6 +17,9 @@ function Layout() {
   const [open, setOpen] = useState(false);
   const initials = user.fullName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   const signOut = () => { logout(); nav('/login'); };
+  
+  const isOn = (p) => pathname === p || pathname.startsWith(p + '/') || (p === '/dashboard' && pathname === '/');
+  const item = (to, label) => <Link to={to} className={isOn(to) ? 'on' : ''}>{label}</Link>;
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -31,8 +34,8 @@ function Layout() {
       <aside className="side">
         <div className="brand"><span className="mark" />Taskflow</div>
         <nav>
-          <NavLink to="/dashboard">Dashboard</NavLink>
-          <NavLink to="/tasks">My tasks</NavLink>
+          {item('/dashboard', 'Dashboard')}
+          {item('/tasks', 'My tasks')}
         </nav>
         <div className="me">
           <span className="avatar">{initials}</span>
@@ -59,8 +62,8 @@ function Layout() {
             <button className="x" aria-label="Close menu" onClick={() => setOpen(false)}>×</button>
           </div>
           <nav className="drawer-links">
-            <NavLink to="/dashboard">Dashboard</NavLink>
-            <NavLink to="/tasks">My tasks</NavLink>
+             {item('/dashboard', 'Dashboard')}
+              {item('/tasks', 'My tasks')}
           </nav>
           <div className="drawer-user">
             <span className="avatar">{initials}</span>
