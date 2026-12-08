@@ -5,17 +5,24 @@ function Field({ label, error, children }) {
 }
 
 export default function Auth() {
-  const [f, setF] = useState({ email: '', password: '' });
+  const [reg, setReg] = useState(false);
+  const [f, setF] = useState({ fullName: '', email: '', password: '', confirmPassword: '' });
   const [errors, setErrors] = useState({});
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   const submit = (e) => {
     e.preventDefault();
     const v = {};
+    if (reg && !f.fullName.trim()) v.fullName = 'Full name is required';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) v.email = 'Enter a valid email address';
     if (!f.password) v.password = 'Password is required';
+    else if (reg && f.password.length < 8) v.password = 'Use at least 8 characters';
+    if (reg && f.password !== f.confirmPassword) v.confirmPassword = 'Passwords do not match';
     setErrors(v);
   };
+
+
+  const toggle = (e) => { e.preventDefault(); setReg(!reg); setErrors({}); };
   return (
     <div className="auth">
       <section className="auth-art">
@@ -30,10 +37,13 @@ export default function Auth() {
       </section>
       <section className="auth-form">
         <form onSubmit={submit} noValidate>
-          <h2>Log in</h2>
+          <h2>{reg ? 'Create your account' : 'Log in'}</h2>
+          {reg && <Field label="Full name" error={errors.fullName}><input value={f.fullName} onChange={set('fullName')} autoComplete="name" /></Field>}
           <Field label="Email address" error={errors.email}><input type="email" value={f.email} onChange={set('email')} autoComplete="email" /></Field>
-          <Field label="Password" error={errors.password}><input type="password" value={f.password} onChange={set('password')} autoComplete="current-password" /></Field>
-          <button className="btn wide">Log in</button>
+          <Field label="Password" error={errors.password}><input type="password" value={f.password} onChange={set('password')} autoComplete={reg ? 'new-password' : 'current-password'} /></Field>
+          {reg && <Field label="Confirm password" error={errors.confirmPassword}><input type="password" value={f.confirmPassword} onChange={set('confirmPassword')} autoComplete="new-password" /></Field>}
+          <button className="btn wide">{reg ? 'Create account' : 'Log in'}</button>
+          <p className="alt">{reg ? 'Already have an account?' : 'New to Taskflow?'} <a href="#" onClick={toggle}>{reg ? 'Log in' : 'Create an account'}</a></p>
         </form>
       </section>
     </div>);

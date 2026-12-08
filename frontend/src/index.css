@@ -242,6 +242,18 @@ textarea:focus {
 
 
 
+.alt {
+  text-align: center;
+  color: var(--muted);
+  margin-top: 18px;
+}
+.alt a {
+  color: var(--jade-d);
+  font-weight: 600;
+}
+
+
+
 
 
 
@@ -275,3 +287,6 @@ grid-template-columns: 1fr;
     display: none;
   }
 }
+
+
+
