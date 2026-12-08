@@ -346,9 +346,9 @@ textarea:focus {
   font-size: 14px;
 }
 .main {
-  padding: 36px clamp(18px, 4vw, 48px);
-  max-width: 1180px;
-  width: 100%;
+  padding:36px clamp(18px,4vw,48px);
+  width:100%;
+  min-width:0;
 }
 .page-head {
   display: flex;
