@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import api, { errMsg } from '../api';
 
 function Field({ label, error, children }) {
   return <label className="field"><span>{label}</span>{children}{error && <em className="err">{error}</em>}</label>;
@@ -10,16 +11,24 @@ export default function Auth() {
   const [errors, setErrors] = useState({});
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
-  const submit = (e) => {
-    e.preventDefault();
-    const v = {};
-    if (reg && !f.fullName.trim()) v.fullName = 'Full name is required';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) v.email = 'Enter a valid email address';
-    if (!f.password) v.password = 'Password is required';
-    else if (reg && f.password.length < 8) v.password = 'Use at least 8 characters';
-    if (reg && f.password !== f.confirmPassword) v.confirmPassword = 'Passwords do not match';
-    setErrors(v);
-  };
+  const submit = async (e) => {
+  e.preventDefault();
+  const v = {};
+  if (reg && !f.fullName.trim()) v.fullName = 'Full name is required';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) v.email = 'Enter a valid email address';
+  if (!f.password) v.password = 'Password is required';
+  else if (reg && f.password.length < 8) v.password = 'Use at least 8 characters';
+  if (reg && f.password !== f.confirmPassword) v.confirmPassword = 'Passwords do not match';
+  setErrors(v);
+  if (Object.keys(v).length) return;
+  try {
+    const { data } = await api.post(reg ? '/auth/register' : '/auth/login', f);
+    localStorage.setItem('token', data.token);
+    window.location.href = '/dashboard';
+  } catch (err) {
+    setErrors(err.response?.data?.errors || { password: errMsg(err) });
+  }
+};
 
 
   const toggle = (e) => { e.preventDefault(); setReg(!reg); setErrors({}); };
