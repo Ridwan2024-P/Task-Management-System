@@ -1,8 +1,10 @@
-import { NavLink, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import { NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './context.jsx';
 import Auth from './pages/Auth.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Tasks from './pages/Tasks.jsx';
+import { useEffect, useState } from 'react';
+
 
 function Protected() {
   const { user, loading } = useAuth();
@@ -11,24 +13,66 @@ function Protected() {
 }
 function Layout() {
   const { user, logout } = useAuth();
-  const nav = useNavigate();
+  const nav = useNavigate(), { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
   const initials = user.fullName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  const signOut = () => { logout(); nav('/login'); };
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    const k = (e) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, []);
+
   return (
     <div className="shell">
+     
       <aside className="side">
         <div className="brand"><span className="mark" />Taskflow</div>
         <nav>
-          <NavLink to="/" end>Dashboard</NavLink>
+          <NavLink to="/dashboard">Dashboard</NavLink>
           <NavLink to="/tasks">My tasks</NavLink>
         </nav>
         <div className="me">
           <span className="avatar">{initials}</span>
           <div><strong>{user.fullName}</strong><small>{user.email}</small></div>
-          <button className="link" onClick={() => { logout(); nav('/login'); }}>Log out</button>
+          <button className="link" onClick={signOut}>Log out</button>
         </div>
       </aside>
-      <main className="main"><Outlet /></main>
-    </div>);
+
+      <div className="content">
+        <header className="topbar">
+          <div className="topbar-in">
+            <button className="burger" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
+              <span /><span /><span />
+            </button>
+            <div className="brand"><span className="mark" />Taskflow</div>
+            <span className="avatar" title={user.fullName}>{initials}</span>
+          </div>
+        </header>
+
+        {open && <div className="scrim" onClick={() => setOpen(false)} />}
+        <aside className={`drawer ${open ? 'open' : ''}`} aria-hidden={!open}>
+          <div className="drawer-head">
+            <div className="brand"><span className="mark" />Taskflow</div>
+            <button className="x" aria-label="Close menu" onClick={() => setOpen(false)}>×</button>
+          </div>
+          <nav className="drawer-links">
+            <NavLink to="/dashboard">Dashboard</NavLink>
+            <NavLink to="/tasks">My tasks</NavLink>
+          </nav>
+          <div className="drawer-user">
+            <span className="avatar">{initials}</span>
+            <div><strong>{user.fullName}</strong><small>{user.email}</small></div>
+            <button className="link" onClick={signOut}>Log out</button>
+          </div>
+        </aside>
+
+        <main className="main"><Outlet /></main>
+      </div>
+    </div>
+  );
 }
 function Guest({ mode }) {
   const { user } = useAuth();
