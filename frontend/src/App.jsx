@@ -1,10 +1,10 @@
-import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './context.jsx';
 import Auth from './pages/Auth.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Tasks from './pages/Tasks.jsx';
+import ProfileModal from './ProfileModal.jsx';
 import { useEffect, useState } from 'react';
-
 
 function Protected() {
   const { user, loading } = useAuth();
@@ -14,9 +14,10 @@ if (loading) return null;
 function Layout() {
   const { user, logout } = useAuth();
   const nav = useNavigate(), { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false), [profileOpen, setProfileOpen] = useState(false);
   const initials = user.fullName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   const signOut = () => { logout(); nav('/login'); };
+  const openProfile = () => { setOpen(false); setProfileOpen(true); };
   
   const isOn = (p) => pathname === p || pathname.startsWith(p + '/') || (p === '/dashboard' && pathname === '/');
   const item = (to, label) => <Link to={to} className={isOn(to) ? 'on' : ''}>{label}</Link>;
@@ -38,8 +39,10 @@ function Layout() {
           {item('/tasks', 'My tasks')}
         </nav>
         <div className="me">
-          <span className="avatar">{initials}</span>
-          <div><strong>{user.fullName}</strong><small>{user.email}</small></div>
+          <button className="me-btn" onClick={openProfile} aria-label="Account settings">
+            <span className="avatar">{initials}</span>
+            <div><strong>{user.fullName}</strong><small>{user.email}</small></div>
+          </button>
           <button className="link" onClick={signOut}>Log out</button>
         </div>
       </aside>
@@ -66,14 +69,18 @@ function Layout() {
               {item('/tasks', 'My tasks')}
           </nav>
           <div className="drawer-user">
-            <span className="avatar">{initials}</span>
-            <div><strong>{user.fullName}</strong><small>{user.email}</small></div>
+            <button className="me-btn" onClick={openProfile} aria-label="Account settings">
+              <span className="avatar">{initials}</span>
+              <div><strong>{user.fullName}</strong><small>{user.email}</small></div>
+            </button>
             <button className="link" onClick={signOut}>Log out</button>
           </div>
         </aside>
 
         <main className="main"><Outlet /></main>
       </div>
+
+      {profileOpen && <ProfileModal onClose={() => setProfileOpen(false)} />}
     </div>
   );
 }

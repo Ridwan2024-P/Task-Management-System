@@ -1196,3 +1196,49 @@ select.inline {
   background: linear-gradient(90deg, #1d3d42 25%, #24474c 37%, #1d3d42 63%);
   background-size: 400% 100%;
 }
+
+/* user block button + tabs */
+.me-btn {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  align-items: center;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  padding: 8px;
+  margin: -8px -8px 0;
+  cursor: pointer;
+  color: inherit;
+}
+.me-btn:hover {
+  background: var(--ink2);
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  margin: 0 0 20px;
+}
+.tab {
+  background: none;
+  border: 0;
+  padding: 10px 14px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tab:hover {
+  color: var(--text);
+}
+.tab.on {
+  color: var(--jade-d);
+  border-color: var(--jade);
+}
+.danger-note {
+  margin: 0 0 16px;
+}

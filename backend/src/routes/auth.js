@@ -7,6 +7,7 @@ const MAX_ATTEMPTS = 5;
 const LOCK_MS = 15 * 60 * 1000; 
 const attempts = new Map();    
 const loginKey = (req, email) => `${req.ip}|${email}`;
+const passwordKey = (req) => `${req.ip}|password:${req.userId}`;
 
 function lockSeconds(key) {
 
@@ -130,6 +131,119 @@ router.get('/me', requireAuth, async (req, res, next) => {
     res.json({ user: publicUser(u) });
 
   } catch (e) { next(e); }
+});
+
+
+
+//Update profile (name and email)
+router.put('/me', requireAuth, async (req, res, next) => {
+  try {
+    const { fullName, email } = req.body;
+
+    const errors = {};
+
+    if (!fullName?.trim()) errors.fullName = 'Full name is required';
+    else if (fullName.trim().length > 100) errors.fullName = 'Keep your name under 100 characters';
+
+    if (!EMAIL.test(email || '')) errors.email = 'Enter a valid email address';
+
+    if (Object.keys(errors).length) return res.status(400).json({ message: 'Fix the highlighted fields', errors });
+
+
+    const u = await users().findOneBy({ id: req.userId });
+
+    if (!u) return res.status(404).json({ message: 'User not found' });
+
+    u.fullName = fullName.trim();
+    u.email = email.trim().toLowerCase();
+
+    res.json({ user: publicUser(await users().save(u)) });
+  } 
+
+  catch (e)
+   {
+    if ((e.code || e.driverError?.code) === '23505')
+      return res.status(409).json({ message: 'This email is already registered', errors: { email: 'Already registered' } });
+    next(e);
+  }
+
+
+});
+
+
+
+//Change password
+router.put('/me/password', requireAuth, async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword, confirmPassword } = req.body;
+
+    const errors = {};
+
+    if (!currentPassword) errors.currentPassword = 'Enter your current password';
+
+    if (!newPassword || newPassword.length < 8) errors.newPassword = 'Use at least 8 characters';
+    else if (newPassword === currentPassword) errors.newPassword = 'Choose a different password';
+
+    if (newPassword !== confirmPassword) errors.confirmPassword = 'Passwords do not match';
+
+    if (Object.keys(errors).length) return res.status(400).json({ message: 'Fix the highlighted fields', errors });
+
+
+    const key = passwordKey(req);
+    const wait = lockSeconds(key);
+    if (wait) return tooMany(res, wait);
+
+    const u = await users().findOne({ where: { id: req.userId }, select: ['id', 'passwordHash'] });
+
+    if (!u || !(await bcrypt.compare(currentPassword, u.passwordHash))) {
+      const lockedFor = recordFailure(key);
+      if (lockedFor) return tooMany(res, lockedFor);
+      return res.status(400).json({ message: 'Current password is incorrect', errors: { currentPassword: 'Current password is incorrect' } });
+    }
+
+    attempts.delete(key);
+    await users().update({ id: req.userId }, { passwordHash: await bcrypt.hash(newPassword, 12) });
+    res.json({ message: 'Password updated' });
+  } 
+
+  catch (e)
+   { 
+    next(e);
+   }
+
+
+});
+
+
+
+//Delete account
+router.delete('/me', requireAuth, async (req, res, next) => {
+  try {
+    const { password } = req.body || {};
+
+    const key = passwordKey(req);
+    const wait = lockSeconds(key);
+    if (wait) return tooMany(res, wait);
+
+    const u = await users().findOne({ where: { id: req.userId }, select: ['id', 'passwordHash'] });
+
+    if (!u || !password || !(await bcrypt.compare(password, u.passwordHash))) {
+      const lockedFor = recordFailure(key);
+      if (lockedFor) return tooMany(res, lockedFor);
+      return res.status(400).json({ message: 'Password is incorrect', errors: { password: 'Password is incorrect' } });
+    }
+
+    attempts.delete(key);
+    await users().delete({ id: req.userId }); // tasks are removed too (ON DELETE CASCADE)
+    res.json({ message: 'Account deleted' });
+  } 
+
+  catch (e)
+   { 
+    next(e);
+   }
+
+
 });
 
 

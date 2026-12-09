@@ -28,5 +28,6 @@ export function AuthProvider({ children }) {
   }, []);
   const authenticate = (data) => { localStorage.setItem('token', data.token); setUser(data.user); };
   const logout = () => { localStorage.removeItem('token'); setUser(null); };
-  return <AuthCtx.Provider value={{ user, loading, authenticate, logout }}>{children}</AuthCtx.Provider>;
+  const updateUser = (u) => setUser(u);
+  return <AuthCtx.Provider value={{ user, loading, authenticate, logout, updateUser }}>{children}</AuthCtx.Provider>;
 }
