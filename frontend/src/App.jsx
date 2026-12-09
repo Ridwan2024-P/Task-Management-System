@@ -3,6 +3,8 @@ import { useAuth } from './context.jsx';
 import Auth from './pages/Auth.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Tasks from './pages/Tasks.jsx';
+import ForgotPassword from './pages/ForgetPassword.jsx';
+import ResetPassword from './pages/ResetPassword.jsx';
 import ProfileModal from './ProfileModal.jsx';
 import { useEffect, useState } from 'react';
 
@@ -93,6 +95,8 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Guest mode="login" />} />
       <Route path="/register" element={<Guest mode="register" />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route element={<Protected />}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/tasks" element={<Tasks />} />

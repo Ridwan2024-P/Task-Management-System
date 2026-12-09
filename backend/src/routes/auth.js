@@ -1,10 +1,13 @@
 const router = require('express').Router();
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const ds = require('../data-source');
 const { sign, requireAuth } = require('../auth');
+const { sendResetEmail } = require('../mailer');
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_ATTEMPTS = 5;
 const LOCK_MS = 15 * 60 * 1000; 
+const RESET_TTL_MS = 30 * 60 * 1000; 
 const attempts = new Map();    
 const loginKey = (req, email) => `${req.ip}|${email}`;
 const passwordKey = (req) => `${req.ip}|password:${req.userId}`;
@@ -214,6 +217,92 @@ router.put('/me/password', requireAuth, async (req, res, next) => {
 
 });
 
+
+
+//Forgot password: email a one-time reset link
+const hashToken = (t) => crypto.createHash('sha256').update(t).digest('hex');
+
+router.post('/forgot-password', async (req, res, next) => {
+  try {
+    const email = (req.body.email || '').trim().toLowerCase();
+
+    if (!EMAIL.test(email))
+      return res.status(400).json({ message: 'Enter a valid email address', errors: { email: 'Enter a valid email address' } });
+
+    // Every request counts, so nobody can use this endpoint to spam inboxes.
+    const key = `${req.ip}|forgot`;
+    const wait = lockSeconds(key);
+    if (wait) return tooMany(res, wait);
+    recordFailure(key);
+
+    const u = await users().findOne({ where: { email }, select: ['id', 'fullName', 'email'] });
+
+    if (u) {
+      const token = crypto.randomBytes(32).toString('hex');
+      await users().update({ id: u.id }, {
+        resetTokenHash: hashToken(token),
+        resetTokenExpires: new Date(Date.now() + RESET_TTL_MS),
+      });
+
+      const link = `${process.env.CLIENT_ORIGIN || 'http://localhost:5173'}/reset-password?token=${token}`;
+      // Not awaited: the response time must not reveal whether the email exists.
+      sendResetEmail(u.email, u.fullName, link).catch((e) => console.error('Reset email failed:', e.message));
+    }
+
+    // Same answer whether or not the account exists.
+    res.json({ message: 'If an account exists for that email, a reset link has been sent.' });
+  }
+
+  catch (e)
+   {
+    next(e);
+   }
+});
+
+
+
+//Reset password with the emailed token
+router.post('/reset-password', async (req, res, next) => {
+  try {
+    const { token, newPassword, confirmPassword } = req.body;
+
+    const errors = {};
+
+    if (!newPassword || newPassword.length < 8) errors.newPassword = 'Use at least 8 characters';
+
+    if (newPassword !== confirmPassword) errors.confirmPassword = 'Passwords do not match';
+
+    if (Object.keys(errors).length) return res.status(400).json({ message: 'Fix the highlighted fields', errors });
+
+    const key = `${req.ip}|reset`;
+    const wait = lockSeconds(key);
+    if (wait) return tooMany(res, wait);
+
+    const u = typeof token === 'string' && token
+      ? await users().findOne({ where: { resetTokenHash: hashToken(token) }, select: ['id', 'resetTokenExpires'] })
+      : null;
+
+    if (!u || !u.resetTokenExpires || u.resetTokenExpires.getTime() < Date.now()) {
+      const lockedFor = recordFailure(key);
+      if (lockedFor) return tooMany(res, lockedFor);
+      return res.status(400).json({ message: 'This reset link is invalid or has expired. Request a new one.' });
+    }
+
+    attempts.delete(key);
+    // The token is cleared in the same update, so a link works only once.
+    await users().update({ id: u.id }, {
+      passwordHash: await bcrypt.hash(newPassword, 12),
+      resetTokenHash: null,
+      resetTokenExpires: null,
+    });
+    res.json({ message: 'Password reset. You can log in with your new password.' });
+  }
+
+  catch (e)
+   {
+    next(e);
+   }
+});
 
 
 //Delete account
