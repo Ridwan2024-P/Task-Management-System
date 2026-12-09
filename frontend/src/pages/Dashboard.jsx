@@ -9,7 +9,7 @@ export default function Dashboard() {
   const [stats, setStats] = useState(null), [soon, setSoon] = useState([]);
   const [page, setPage] = useState(1), [meta, setMeta] = useState({ total: 0, pages: 1, limit: 10 });
   useEffect(() => {
-    Promise.all([api.get('/tasks/stats'), api.get('/tasks', { params: { sort: 'due', open: 1, hasDue: 1, page, limit: 5 } })])
+    Promise.all([api.get('/tasks/stats'), api.get('/tasks', { params: { sort: 'due', open: 1, hasDue: 1, page, limit: 10 } })])
       .then(([s, t]) => {
         setStats(s.data); setSoon(t.data.tasks);
         setMeta({ total: t.data.total, pages: t.data.pages, limit: t.data.limit });
@@ -19,7 +19,22 @@ export default function Dashboard() {
   }, [page]);
 
 
-  if (!stats) return <div className="center"><div className="spinner" /></div>;
+  if (!stats) return (
+    <div aria-hidden="true">
+      <header className="page-head">
+        <div><div className="sk" style={{ width: 260, height: 30 }} /><div className="sk" style={{ width: 200, height: 14, marginTop: 10 }} /></div>
+        <div className="sk" style={{ width: 100, height: 40 }} />
+      </header>
+      <section className="hero">
+        <div className="sk" style={{ width: 150, height: 150, borderRadius: '50%' }} />
+        <div className="stats">{[0, 1, 2, 3].map((i) => <div key={i}><div className="sk" style={{ width: 80, height: 14 }} /><div className="sk" style={{ width: 50, height: 40, marginTop: 10 }} /></div>)}</div>
+      </section>
+      <section className="panel">
+        <div className="panel-head"><div className="sk" style={{ width: 120, height: 22 }} /></div>
+        {[0, 1, 2, 3, 4].map((i) => <div key={i} className="mini"><div className="sk" style={{ flex: 1, height: 16 }} /><div className="sk sk-chip" /><div className="sk sk-sm" /></div>)}
+      </section>
+    </div>
+  );
   const pct = stats.total ? Math.round((stats.completed / stats.total) * 100) : 0;
   const R = 52, C = 2 * Math.PI * R;
   const hour = new Date().getHours();

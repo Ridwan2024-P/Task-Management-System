@@ -1053,9 +1053,6 @@ select.inline {
   }
 }
 
-
-
-
 /*Button and icon design */
 .muted {
   color: var(--muted);
@@ -1074,15 +1071,13 @@ select.inline {
   animation: spin 0.8s linear infinite;
 }
 
-
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-.btn.ghost
- {
+.btn.ghost {
   background: transparent;
   color: var(--text);
   border: 1px solid var(--line);
@@ -1090,7 +1085,6 @@ select.inline {
 .btn.ghost:hover {
   background: var(--paper);
 }
-
 
 .btn.danger {
   background: var(--red);
@@ -1108,7 +1102,6 @@ select.inline {
   cursor: pointer;
   color: var(--muted);
 }
-
 
 /*pagination */
 .pager {
@@ -1155,4 +1148,51 @@ select.inline {
   .pager {
     justify-content: center;
   }
+}
+
+/* skeleton */
+.sk {
+  background: linear-gradient(90deg, #e8eef0 25%, #f4f7f8 37%, #e8eef0 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+  border-radius: 8px;
+}
+@keyframes shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+.sk-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.sk-line {
+  height: 12px;
+}
+.sk-line.w70 {
+  width: 70%;
+}
+.sk-line.w40 {
+  width: 40%;
+  margin-top: 8px;
+}
+.sk-chip {
+  width: 64px;
+  height: 22px;
+  border-radius: 99px;
+}
+.sk-box {
+  height: 34px;
+}
+.sk-sm {
+  height: 14px;
+  width: 80px;
+}
+.hero .sk {
+  background: linear-gradient(90deg, #1d3d42 25%, #24474c 37%, #1d3d42 63%);
+  background-size: 400% 100%;
 }

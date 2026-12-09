@@ -178,7 +178,7 @@ router.get('/', async (req, res, next) => {
     if (order === SORTS.priority) qb.addSelect(PRIORITY_RANK, 'priority_rank');
 
     order.forEach(([col, dir, nulls], i) => qb[i ? 'addOrderBy' : 'orderBy'](col, dir, nulls));
-    qb.addOrderBy('t.id', 'DESC'); s
+    qb.addOrderBy('t.id', 'DESC'); 
     const rows = await qb.offset((page - 1) * limit).limit(limit).getMany();
     res.json({ tasks: rows.map(toDto), total, page, pages, limit });
   } 
