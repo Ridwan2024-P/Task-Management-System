@@ -1055,6 +1055,61 @@ select.inline {
 
 
 
+
+/*Button and icon design */
+.muted {
+  color: var(--muted);
+}
+.center {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+}
+.spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--line);
+  border-top-color: var(--jade);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.btn.ghost
+ {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+.btn.ghost:hover {
+  background: var(--paper);
+}
+
+
+.btn.danger {
+  background: var(--red);
+}
+
+.link.danger {
+  color: var(--red);
+}
+.icon {
+  background: none;
+  border: 0;
+  font-size: 26px;
+  line-height: 1;
+
+  cursor: pointer;
+  color: var(--muted);
+}
+
+
 /*pagination */
 .pager {
   display: flex;
