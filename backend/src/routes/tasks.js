@@ -151,24 +151,44 @@ router.put('/:id', async (req, res, next) => {
 
 
 
-//Search Task
+//Search Task and get
 router.get('/', async (req, res, next) => {
   try {
-    const { q, status, priority, due, sort } = req.query;
-    const qb = tasks().createQueryBuilder('t').where('t.userId = :uid', { uid: req.userId });
-    if (q?.trim()) qb.andWhere('t.title ILIKE :q', { q: `%${q.trim()}%` });
 
+    const { q, status, priority, due, sort, open, hasDue } = req.query;
+    const qb = tasks().createQueryBuilder('t').where('t.userId = :uid', { uid: req.userId });
+
+    if (q?.trim()) qb.andWhere('t.title ILIKE :q', { q: `%${q.trim()}%` });
     if (STATUS.includes(status)) qb.andWhere('t.status = :status', { status });
+    if (open === '1') qb.andWhere(`t.status <> 'completed'`);
+    if (hasDue === '1') qb.andWhere('t.dueDate IS NOT NULL');
     if (PRIORITY.includes(priority)) qb.andWhere('t.priority = :priority', { priority });
     if (due === 'overdue') qb.andWhere(`t.dueDate < CURRENT_DATE AND t.status <> 'completed'`);
     if (due === 'today') qb.andWhere('t.dueDate = CURRENT_DATE');
     if (due === 'week') qb.andWhere('t.dueDate BETWEEN CURRENT_DATE AND CURRENT_DATE + 7');
-    
+
+
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 100);
+    const total = await qb.getCount();
+    const pages = Math.max(1, Math.ceil(total / limit));
+    const page = Math.min(Math.max(parseInt(req.query.page, 10) || 1, 1), pages);
     const order = SORTS[sort] || SORTS.newest;
+
+
     if (order === SORTS.priority) qb.addSelect(PRIORITY_RANK, 'priority_rank');
+
     order.forEach(([col, dir, nulls], i) => qb[i ? 'addOrderBy' : 'orderBy'](col, dir, nulls));
-    res.json({ tasks: (await qb.getMany()).map(toDto) });
-  } catch (e) { next(e); }
+    qb.addOrderBy('t.id', 'DESC'); s
+    const rows = await qb.offset((page - 1) * limit).limit(limit).getMany();
+    res.json({ tasks: rows.map(toDto), total, page, pages, limit });
+  } 
+  catch (e)
+   { 
+    next(e);
+   }
+
+
+
 });
 
 
