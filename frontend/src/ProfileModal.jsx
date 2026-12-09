@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api, { errMsg } from './api';
 import { useAuth, useToast } from './context.jsx';
-import { Field, Modal } from './components.jsx';
+import { Field, Modal, PasswordInput } from './components.jsx';
 
 const TABS = [['profile', 'Profile'], ['password', 'Password'], ['account', 'Account']];
 
@@ -82,9 +82,9 @@ function PasswordTab({ onClose }) {
   };
   return (
     <form onSubmit={submit} noValidate>
-      <Field label="Current password" error={errors.currentPassword}><input type="password" value={pw.currentPassword} onChange={set('currentPassword')} autoComplete="current-password" /></Field>
-      <Field label="New password" error={errors.newPassword}><input type="password" value={pw.newPassword} onChange={set('newPassword')} autoComplete="new-password" /></Field>
-      <Field label="Confirm new password" error={errors.confirmPassword}><input type="password" value={pw.confirmPassword} onChange={set('confirmPassword')} autoComplete="new-password" /></Field>
+      <Field label="Current password" error={errors.currentPassword}><PasswordInput value={pw.currentPassword} onChange={set('currentPassword')} autoComplete="current-password" /></Field>
+      <Field label="New password" error={errors.newPassword}><PasswordInput value={pw.newPassword} onChange={set('newPassword')} autoComplete="new-password" /></Field>
+      <Field label="Confirm new password" error={errors.confirmPassword}><PasswordInput value={pw.confirmPassword} onChange={set('confirmPassword')} autoComplete="new-password" /></Field>
       <div className="actions"><button type="button" className="btn ghost" onClick={onClose}>Close</button>
         <button className="btn" disabled={busy}>{busy ? 'Updating…' : 'Update password'}</button></div>
     </form>);
@@ -106,7 +106,7 @@ function AccountTab() {
   return (
     <form onSubmit={submit} noValidate>
       <p className="muted danger-note">Deleting your account permanently removes it along with all of your tasks. This cannot be undone.</p>
-      <Field label="Confirm with your password" error={error}><input type="password" value={password} onChange={(e) => { setPassword(e.target.value); setError(''); }} autoComplete="current-password" /></Field>
+      <Field label="Confirm with your password" error={error}><PasswordInput value={password} onChange={(e) => { setPassword(e.target.value); setError(''); }} autoComplete="current-password" /></Field>
       <div className="actions"><button className="btn danger" disabled={busy}>{busy ? 'Deleting…' : 'Delete my account'}</button></div>
     </form>);
 }

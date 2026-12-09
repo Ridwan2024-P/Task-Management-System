@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { errMsg } from '../api';
+import { PasswordInput } from '../components.jsx';
 
 function Field({ label, error, children }) {
   return <label className="field"><span>{label}</span>{children}{error && <em className="err">{error}</em>}</label>;
@@ -50,8 +51,8 @@ export default function Auth() {
           <h2>{reg ? 'Create your account' : 'Log in'}</h2>
           {reg && <Field label="Full name" error={errors.fullName}><input value={f.fullName} onChange={set('fullName')} autoComplete="name" /></Field>}
           <Field label="Email address" error={errors.email}><input type="email" value={f.email} onChange={set('email')} autoComplete="email" /></Field>
-          <Field label="Password" error={errors.password}><input type="password" value={f.password} onChange={set('password')} autoComplete={reg ? 'new-password' : 'current-password'} /></Field>
-          {reg && <Field label="Confirm password" error={errors.confirmPassword}><input type="password" value={f.confirmPassword} onChange={set('confirmPassword')} autoComplete="new-password" /></Field>}
+          <Field label="Password" error={errors.password}><PasswordInput value={f.password} onChange={set('password')} autoComplete={reg ? 'new-password' : 'current-password'} /></Field>
+          {reg && <Field label="Confirm password" error={errors.confirmPassword}><PasswordInput value={f.confirmPassword} onChange={set('confirmPassword')} autoComplete="new-password" /></Field>}
           {!reg && <p className="alt" style={{ textAlign: 'right', margin: '-4px 0 8px' }}><Link to="/forgot-password">Forgot password?</Link></p>}
           <button className="btn wide">{reg ? 'Create account' : 'Log in'}</button>
           <p className="alt">{reg ? 'Already have an account?' : 'New to Taskflow?'} <a href="#" onClick={toggle}>{reg ? 'Log in' : 'Create an account'}</a></p>

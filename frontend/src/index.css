@@ -1264,3 +1264,37 @@ select.inline {
   display: block;
   font-size: 13.5px;
 }
+
+
+
+
+
+
+
+/*icon password */
+.pw-wrap {
+  position: relative;
+}
+.pw-wrap input {
+  padding-right: 44px;
+}
+.pw-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.pw-toggle:hover {
+  color: var(--jade-d);
+  background: color-mix(in srgb, var(--jade) 10%, transparent);
+}
