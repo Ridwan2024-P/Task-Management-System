@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 
 function Protected() {
   const { user, loading } = useAuth();
-  if (loading) return <div className="center"><div className="spinner" /></div>;
+if (loading) return null;
   return user ? <Layout /> : <Navigate to="/login" replace />;
 }
 function Layout() {
