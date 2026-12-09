@@ -1,8 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api, { errMsg } from '../api';
 import { useToast } from '../context.jsx';
 import { Modal, TaskForm,Pagination, PRIORITIES, STATUSES, fmtDate, isOverdue } from '../components.jsx';
+
+// skeleton
+const TaskSkeleton = () => (
+  <li className="task" aria-hidden="true">
+    <span className="sk sk-circle" />
+    <div><div className="sk sk-line w70" /><div className="sk sk-line w40" /></div>
+    <span className="sk sk-chip" />
+    <span className="sk sk-box" />
+    <span className="sk sk-sm" />
+    <span className="sk sk-sm" />
+  </li>
+);
 
 export default function Tasks() {
  const toast = useToast(), [params, setParams] = useSearchParams();
@@ -12,7 +24,11 @@ export default function Tasks() {
   const [modal, setModal] = useState(params.get('new') ? { type: 'form' } : null);
 
   useEffect(() => { const t = setTimeout(() => setFilters((f) => (f.q === q ? f : { ...f, q, page: 1 })), 300); return () => clearTimeout(t); }, [q]);
+
+  const lastKey = useRef('');
   const load = useCallback(async () => {
+    const key = JSON.stringify(filters);
+    if (lastKey.current !== key) { lastKey.current = key; setLoading(true); }
     try {
       const { data } = await api.get('/tasks', { params: { ...filters, limit: 10 } });
       setTasks(data.tasks); setMeta({ total: data.total, pages: data.pages, limit: data.limit });
@@ -118,9 +134,11 @@ export default function Tasks() {
 </div>
 
 {loading ? (
-  <div className="center">
-    <div className="spinner" />
-  </div>
+  <ul className="list">
+    {Array.from({ length: 10 }, (_, i) => (
+      <TaskSkeleton key={i} />
+    ))}
+  </ul>
 ) : tasks.length === 0 ? (
   <div className="empty">
     <div className="empty-art" />
