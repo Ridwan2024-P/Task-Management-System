@@ -1242,3 +1242,25 @@ select.inline {
 .danger-note {
   margin: 0 0 16px;
 }
+
+/* profile modal header */
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.profile-head .avatar {
+  width: 64px;
+  height: 64px;
+  font-size: 22px;
+  color: #fff;
+}
+.profile-head strong {
+  display: block;
+  font-size: 17px;
+}
+.profile-head small {
+  display: block;
+  font-size: 13.5px;
+}

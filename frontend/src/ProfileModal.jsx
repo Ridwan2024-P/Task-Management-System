@@ -12,10 +12,11 @@ export default function ProfileModal({ onClose }) {
   const initials = user.fullName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   return (
     <Modal title="Account settings" onClose={onClose}>
-      <div className="profile-head">
+               <div className="profile-head">
         <span className="avatar">{initials}</span>
         <div><strong>{user.fullName}</strong>
-          <small className="muted">{user.email} · Member since {new Date(user.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</small></div>
+          <small className="muted">{user.email}</small>
+          <small className="muted">Member since {new Date(user.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</small></div>
       </div>
       <div className="tabs" role="tablist">
         {TABS.map(([k, v]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={`tab ${tab === k ? 'on' : ''}`} onClick={() => setTab(k)}>{v}</button>)}
