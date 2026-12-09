@@ -2,16 +2,21 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { errMsg } from '../api';
 import { useAuth, useToast } from '../context.jsx';
-import { fmtDate } from '../components.jsx';
+import { fmtDate, Pagination } from '../components.jsx';
 
 export default function Dashboard() {
   const { user } = useAuth(), toast = useToast();
   const [stats, setStats] = useState(null), [soon, setSoon] = useState([]);
+  const [page, setPage] = useState(1), [meta, setMeta] = useState({ total: 0, pages: 1, limit: 10 });
   useEffect(() => {
-    Promise.all([api.get('/tasks/stats'), api.get('/tasks', { params: { sort: 'due' } })])
-      .then(([s, t]) => { setStats(s.data); setSoon(t.data.tasks.filter((x) => x.status !== 'completed' && x.dueDate).slice(0, 5)); })
+    Promise.all([api.get('/tasks/stats'), api.get('/tasks', { params: { sort: 'due', open: 1, hasDue: 1, page, limit: 5 } })])
+      .then(([s, t]) => {
+        setStats(s.data); setSoon(t.data.tasks);
+        setMeta({ total: t.data.total, pages: t.data.pages, limit: t.data.limit });
+        if (t.data.page !== page) setPage(t.data.page);
+      })
       .catch((e) => toast.error(errMsg(e)));
-  }, []);
+  }, [page]);
 
 
   if (!stats) return <div className="center"><div className="spinner" /></div>;
@@ -52,6 +57,7 @@ export default function Dashboard() {
         <div className="panel-head"><h2>Due soon</h2><Link to="/tasks" className="link">View all tasks</Link></div>
         {soon.length === 0 ? <p className="empty-sm">No upcoming deadlines. Add a due date to a task to see it here.</p> :
           soon.map((t) => <div key={t.id} className="mini"><b>{t.title}</b><span className={`chip ${t.priority}`}>{t.priority}</span><span className="muted">{fmtDate(t.dueDate)}</span></div>)}
+        <Pagination page={page} pages={meta.pages} total={meta.total} limit={meta.limit} onChange={setPage} />
       </section>
 
 
