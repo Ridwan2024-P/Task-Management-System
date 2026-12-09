@@ -2,23 +2,35 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api, { errMsg } from '../api';
 import { useToast } from '../context.jsx';
-import { Modal, TaskForm, PRIORITIES, STATUSES, fmtDate, isOverdue } from '../components.jsx';
+import { Modal, TaskForm,Pagination, PRIORITIES, STATUSES, fmtDate, isOverdue } from '../components.jsx';
 
 export default function Tasks() {
-  const toast = useToast(), [params, setParams] = useSearchParams();
-  const [filters, setFilters] = useState({ q: '', status: '', priority: '', due: '', sort: 'newest' });
+ const toast = useToast(), [params, setParams] = useSearchParams();
+  const [filters, setFilters] = useState({ q: '', status: '', priority: '', due: '', sort: 'newest', page: 1 });
   const [q, setQ] = useState(''), [tasks, setTasks] = useState([]), [loading, setLoading] = useState(true);
+  const [meta, setMeta] = useState({ total: 0, pages: 1, limit: 10 });
   const [modal, setModal] = useState(params.get('new') ? { type: 'form' } : null);
 
-  useEffect(() => { const t = setTimeout(() => setFilters((f) => ({ ...f, q })), 300); return () => clearTimeout(t); }, [q]);
+  useEffect(() => { const t = setTimeout(() => setFilters((f) => (f.q === q ? f : { ...f, q, page: 1 })), 300); return () => clearTimeout(t); }, [q]);
   const load = useCallback(async () => {
-    try { const { data } = await api.get('/tasks', { params: filters }); setTasks(data.tasks); }
+    try {
+      const { data } = await api.get('/tasks', { params: { ...filters, limit: 10 } });
+      setTasks(data.tasks); setMeta({ total: data.total, pages: data.pages, limit: data.limit });
+     
+      if (data.page !== filters.page) setFilters((f) => ({ ...f, page: data.page }));
+    }
     catch (e) { toast.error(errMsg(e)); }
     setLoading(false);
   }, [filters]);
   useEffect(() => { load(); }, [load]);
   const close = () => { setModal(null); if (params.get('new')) setParams({}); };
-  const setF = (k) => (e) => setFilters({ ...filters, [k]: e.target.value });
+  const setF = (k) => (e) =>
+  setFilters((f) => ({
+    ...f,
+    [k]: e.target.value,
+    page: 1
+  }));
+  const goTo = (page) => { setFilters((f) => ({ ...f, page })); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
   const save = async (form) => {
     try {
@@ -42,7 +54,7 @@ export default function Tasks() {
   <div>
     <h1>My tasks</h1>
     <p className="muted">
-      {tasks.length} task{tasks.length !== 1 && 's'} shown
+      {meta.total} task{meta.total !== 1 && 's'}
     </p>
   </div>
   <button className="btn" onClick={() => setModal({ type: 'form' })}>
@@ -197,6 +209,16 @@ export default function Tasks() {
       </li>
     ))}
   </ul>
+  
+)}
+{!loading && (
+  <Pagination
+    page={filters.page}
+    pages={meta.pages}
+    total={meta.total}
+    limit={meta.limit}
+    onChange={goTo}
+  />
 )}
 
 {modal?.type === 'form' && (

@@ -174,3 +174,66 @@ export function TaskForm({ task, onSubmit, onCancel }) {
     </form>
   );
 }
+
+
+const pageList = (page, pages) => {
+  const set = new Set([1, pages, page - 1, page, page + 1]);
+
+  const nums = [...set]
+    .filter((n) => n >= 1 && n <= pages)
+    .sort((a, b) => a - b);
+
+  return nums.flatMap((n, i) =>
+    i && n - nums[i - 1] > 1
+      ? ['gap' + n, n]
+      : [n]
+  );
+};
+
+export function Pagination({ page, pages, total, limit, onChange }) {
+  if (pages <= 1) return null;
+
+  const from = (page - 1) * limit + 1;
+  const to = Math.min(page * limit, total);
+
+  return (
+    <nav className="pager" aria-label="Pagination">
+      <span className="muted pager-info">
+        {from}–{to} of {total}
+      </span>
+
+      <div className="pager-btns">
+        <button
+          className="btn ghost"
+          disabled={page <= 1}
+          onClick={() => onChange(page - 1)}
+        >
+          Previous
+        </button>
+
+        {pageList(page, pages).map((n) =>
+          typeof n === 'string' ? (
+            <span key={n} className="pager-gap">…</span>
+          ) : (
+            <button
+              key={n}
+              className={`btn ghost pager-num ${n === page ? 'on' : ''}`}
+              aria-current={n === page ? 'page' : undefined}
+              onClick={() => onChange(n)}
+            >
+              {n}
+            </button>
+          )
+        )}
+
+        <button
+          className="btn ghost"
+          disabled={page >= pages}
+          onClick={() => onChange(page + 1)}
+        >
+          Next
+        </button>
+      </div>
+    </nav>
+  );
+}

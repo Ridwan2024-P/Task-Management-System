@@ -737,18 +737,6 @@ textarea:focus {
   color: #fff !important;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
 /* tasks */
 .toolbar {
   display: grid;
@@ -1062,5 +1050,54 @@ select.inline {
   * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+
+
+/*pagination */
+.pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.pager-info {
+  font-size: 13.5px;
+}
+.pager-btns {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pager .btn {
+  padding: 7px 12px;
+  font-size: 14px;
+}
+.pager .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pager-num {
+  min-width: 38px;
+}
+.pager-num.on {
+  background: var(--jade);
+  color: #fff;
+  border-color: var(--jade);
+}
+.pager-num.on:hover {
+  background: var(--jade-d);
+}
+.pager-gap {
+  color: var(--muted);
+  padding: 0 4px;
+}
+@media (max-width: 700px) {
+  .pager {
+    justify-content: center;
   }
 }
