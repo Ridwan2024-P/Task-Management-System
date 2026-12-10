@@ -110,8 +110,8 @@ The system features JWT authentication, a REST API, search and filtering, pagina
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Ridwan2024-P/YOUR-REPO-NAME.git
-cd YOUR-REPO-NAME
+git clone https://github.com/Ridwan2024-P/Task-Management-System.git
+cd Task-Management-System
 ```
 
 ### 2. Set Up the Backend
